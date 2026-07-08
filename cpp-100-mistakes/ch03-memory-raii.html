@@ -1,0 +1,796 @@
+
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>第 3 章 内存管理与 RAII &#8212; 100 个 C++ 语言典型错误</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=546e450b"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'cpp-100-mistakes/ch03-memory-raii';</script>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="第 4 章 资源与所有权" href="ch04-ownership.html" />
+    <link rel="prev" title="第 2 章 基本类型与转换" href="ch02-fundamental-types.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">100 个 C++ 语言典型错误</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">前言与导读</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="README.html">《100 个 C++ 语言典型错误》</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第一部分：基础与内存</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="ch01-organization.html">第 1 章 代码与项目组织</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch02-fundamental-types.html">第 2 章 基本类型与转换</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">第 3 章 内存管理与 RAII</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch04-ownership.html">第 4 章 资源与所有权</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch05-move-semantics.html">第 5 章 移动语义与值类别</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第二部分：类型系统与泛型</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="ch06-classes-inheritance.html">第 6 章 类、对象与继承</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch07-templates.html">第 7 章 模板与泛型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch08-stl.html">第 8 章 标准库容器与算法</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第三部分：并发与错误处理</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="ch09-concurrency.html">第 9 章 并发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch10-error-handling.html">第 10 章 错误处理</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第四部分：标准库、性能与系统编程</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="ch11-standard-library.html">第 11 章 标准库与 API 使用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch12-performance.html">第 12 章 性能与优化</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch13-systems-linux-io.html">第 13 章 系统编程与 Linux I/O（平台相关）</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/walterfan/cpp-100-mistakes" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="源码库"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/walterfan/cpp-100-mistakes/edit/main/cpp-100-mistakes/ch03-memory-raii.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/walterfan/cpp-100-mistakes/issues/new?title=Issue%20on%20page%20%2Fcpp-100-mistakes/ch03-memory-raii.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="创建议题"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="下载此页面">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/cpp-100-mistakes/ch03-memory-raii.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="下载源文件"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="列印成 PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="全屏模式"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>第 3 章 内存管理与 RAII</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> 目录 </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#new-delete">#16 <code class="docutils literal notranslate"><span class="pre">new</span></code> 后忘记 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 造成泄漏</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">#17 <code class="docutils literal notranslate"><span class="pre">new[]</span></code> 用 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 释放是未定义行为</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#delete">#18 重复 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 造成双重释放</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#use-after-free">#19 悬垂指针 use-after-free</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">#20 使用未初始化的指针</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">#21 返回栈上对象的地址或引用</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">#22 异常路径下手动 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 泄漏</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#new-delete-raii">#23 用裸 <code class="docutils literal notranslate"><span class="pre">new/delete</span></code> 而非 RAII</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">#24 过度堆分配与内存碎片</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">#25 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 后不置空指针</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="raii">
+<h1>第 3 章 内存管理与 RAII<a class="headerlink" href="#raii" title="Link to this heading">#</a></h1>
+<p><a class="reference internal" href="README.html"><span class="std std-doc">返回目录</span></a></p>
+<p>C++ 把内存控制权完全交给开发者,强大但危险。本章的错误直接对应线上最难查的一类缺陷:泄漏、崩溃、内存损坏。核心解药只有一个词——RAII(Resource Acquisition Is Initialization,资源获取即初始化)。本章讲「裸内存」层面的问题,所有权与智能指针的选择见 <a class="reference internal" href="ch04-ownership.html"><span class="std std-doc">第 4 章</span></a>。</p>
+<hr class="docutils" />
+<section id="new-delete">
+<h2>#16 <code class="docutils literal notranslate"><span class="pre">new</span></code> 后忘记 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 造成泄漏<a class="headerlink" href="#new-delete" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// ... 使用 p ...</span>
+<span class="w">    </span><span class="c1">// 忘记 delete p; —— 内存泄漏</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">new</span></code> 分配的堆内存必须显式 <code class="docutils literal notranslate"><span class="pre">delete</span></code>,否则这块内存永远无法归还。长期运行的服务里,泄漏会累积直至耗尽内存而崩溃。手动配对 <code class="docutils literal notranslate"><span class="pre">new/delete</span></code> 极易在早退、异常等路径上漏掉。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span><span class="w">   </span><span class="c1">// 离开作用域自动释放</span>
+<span class="w">    </span><span class="c1">// ... 使用 *p ...</span>
+<span class="p">}</span><span class="w">                                          </span><span class="c1">// 无需手动 delete</span>
+</pre></div>
+</div>
+<p>用 <code class="docutils literal notranslate"><span class="pre">std::unique_ptr</span></code>/<code class="docutils literal notranslate"><span class="pre">std::make_unique</span></code> 让释放随作用域自动发生。应用代码里几乎不该再出现裸 <code class="docutils literal notranslate"><span class="pre">new</span></code>。</p>
+<p><strong>适用标准</strong>：<code class="docutils literal notranslate"><span class="pre">unique_ptr</span></code> 为 C++11;<code class="docutils literal notranslate"><span class="pre">make_unique</span></code> 为 C++14。</p>
+<p><strong>相关准则</strong>：R.11、C.149</p>
+</section>
+<hr class="docutils" />
+<section id="id1">
+<h2>#17 <code class="docutils literal notranslate"><span class="pre">new[]</span></code> 用 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 释放是未定义行为<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">arr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="p">[</span><span class="mi">10</span><span class="p">];</span>
+<span class="w">    </span><span class="k">delete</span><span class="w"> </span><span class="n">arr</span><span class="p">;</span><span class="w">         </span><span class="c1">// 未定义行为(UB)：new[] 必须配 delete[]</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">new[]</span></code> 与 <code class="docutils literal notranslate"><span class="pre">new</span></code>、<code class="docutils literal notranslate"><span class="pre">delete[]</span></code> 与 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 是两套配对机制。用 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 释放数组(或反之)是<strong>未定义行为(UB)</strong>,可能只释放首元素、破坏堆结构或崩溃。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">arr</span><span class="p">(</span><span class="mi">10</span><span class="p">);</span><span class="w">              </span><span class="c1">// 首选：容器管理动态数组</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">[]</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">10</span><span class="p">);</span><span class="w">  </span><span class="c1">// 需要裸数组语义时用数组版 unique_ptr</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>优先用 <code class="docutils literal notranslate"><span class="pre">std::vector</span></code>;确需动态数组用 <code class="docutils literal notranslate"><span class="pre">std::unique_ptr&lt;T[]&gt;</span></code>。基本不要手写 <code class="docutils literal notranslate"><span class="pre">new[]</span></code>/<code class="docutils literal notranslate"><span class="pre">delete[]</span></code>。</p>
+<p><strong>适用标准</strong>：<code class="docutils literal notranslate"><span class="pre">unique_ptr&lt;T[]&gt;</span></code> 为 C++11;<code class="docutils literal notranslate"><span class="pre">make_unique&lt;T[]&gt;</span></code> 为 C++14。</p>
+<p><strong>相关准则</strong>：R.13、ES.65</p>
+</section>
+<hr class="docutils" />
+<section id="delete">
+<h2>#18 重复 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 造成双重释放<a class="headerlink" href="#delete" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="k">delete</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+<span class="w">    </span><span class="k">delete</span><span class="w"> </span><span class="n">p</span><span class="p">;</span><span class="w">   </span><span class="c1">// 双重释放(double free)，未定义行为，常导致堆损坏/崩溃</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p>对同一块已释放的内存再次 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 是<strong>未定义行为(UB)</strong>,破坏堆管理结构,是可被利用的安全漏洞来源。常发生在多处持有同一裸指针、所有权不清时。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w">   </span><span class="c1">// 独占所有权，释放责任唯一且自动</span>
+<span class="p">}</span><span class="w">                                         </span><span class="c1">// 只会释放一次</span>
+</pre></div>
+</div>
+<p>用智能指针明确唯一所有权,从根源杜绝多次释放。参见 <a class="reference internal" href="#id6"><span class="std std-ref">#25</span></a>。</p>
+<p><strong>适用标准</strong>：C++11/14。</p>
+<p><strong>相关准则</strong>：R.11</p>
+</section>
+<hr class="docutils" />
+<section id="use-after-free">
+<h2>#19 悬垂指针 use-after-free<a class="headerlink" href="#use-after-free" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+<span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">g_ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">};</span>
+<span class="w">    </span><span class="n">g_ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span><span class="w">         </span><span class="c1">// 指向 v 的内部存储</span>
+<span class="p">}</span><span class="w">                          </span><span class="c1">// v 析构，g_ptr 悬垂</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">use</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="o">*</span><span class="n">g_ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w">            </span><span class="c1">// use-after-free，未定义行为</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p>对象释放后,指向它的指针成为<strong>悬垂指针(dangling pointer)</strong>,再访问即 use-after-free,是<strong>未定义行为(UB)</strong>,也是最常见的安全漏洞类别之一。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+<span class="c1">// 让指针的生命周期不超过被指对象；需要跨作用域持有时，改为持有所有权</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">Holder</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">data</span><span class="p">;</span><span class="w">         </span><span class="c1">// 持有对象本身，而非它的地址</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>不要保存比被指对象活得更久的裸指针/引用;需要延长生命周期时,持有对象(或用 <code class="docutils literal notranslate"><span class="pre">shared_ptr</span></code> 共享所有权),而不是持有地址。参见 <a class="reference internal" href="ch09-concurrency.html#id6"><span class="std std-ref">#81</span></a>、<a class="reference internal" href="ch11-standard-library.html#string-view-span"><span class="std std-ref">#94</span></a>。</p>
+<p><strong>适用标准</strong>：C++98 遗留(所有版本)。</p>
+<p><strong>相关准则</strong>：ES.65、Lifetime 规则</p>
+</section>
+<hr class="docutils" />
+<section id="id2">
+<h2>#20 使用未初始化的指针<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="p">;</span><span class="w">          </span><span class="c1">// 未初始化，值不确定（野指针）</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">some_cond</span><span class="p">())</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="o">*</span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w">          </span><span class="c1">// 若 some_cond() 为假，p 是垃圾值，解引用是 UB</span>
+<span class="w">    </span><span class="k">delete</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p>未初始化的局部指针含有不确定值,解引用是<strong>未定义行为(UB)</strong>。同理未初始化的普通变量读取也是 UB。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">;</span><span class="w">          </span><span class="c1">// 默认构造为空，状态确定</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">some_cond</span><span class="p">())</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w">                   </span><span class="c1">// 使用前判空</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>声明即初始化(至少置 <code class="docutils literal notranslate"><span class="pre">nullptr</span></code>);优先用默认构造为空的智能指针,使用前判空。</p>
+<p><strong>适用标准</strong>：C++11/14。</p>
+<p><strong>相关准则</strong>：ES.20、ES.21</p>
+</section>
+<hr class="docutils" />
+<section id="id3">
+<h2>#21 返回栈上对象的地址或引用<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="o">&amp;</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">local</span><span class="p">;</span><span class="w">      </span><span class="c1">// 返回局部变量引用；函数返回后 local 销毁</span>
+<span class="p">}</span><span class="w">                      </span><span class="c1">// 调用者拿到悬垂引用，读取是 UB</span>
+
+<span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="nf">name</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">buf</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;hello&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">buf</span><span class="p">;</span><span class="w">        </span><span class="c1">// 同理，返回栈数组指针</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p>局部对象在函数返回时销毁,返回其地址/引用会得到<strong>悬垂引用/指针</strong>,访问是<strong>未定义行为(UB)</strong>。编译器通常会警告(<code class="docutils literal notranslate"><span class="pre">-Wreturn-local-addr</span></code>),但不总是。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="nf">name</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;hello&quot;</span><span class="p">;</span><span class="w">    </span><span class="c1">// 按值返回；移动/NRVO 保证高效</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">local</span><span class="p">;</span><span class="w">      </span><span class="c1">// 按值返回基本类型，安全</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>按值返回(依赖移动语义与返回值优化,几乎无额外成本);需要长期存在的对象由调用方持有所有权。</p>
+<p><strong>适用标准</strong>：C++98 遗留(移动语义为 C++11)。</p>
+<p><strong>相关准则</strong>：F.43</p>
+</section>
+<hr class="docutils" />
+<section id="id4">
+<h2>#22 异常路径下手动 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 泄漏<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">process</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="p">[</span><span class="mi">100</span><span class="p">];</span>
+<span class="w">    </span><span class="n">do_work</span><span class="p">(</span><span class="n">p</span><span class="p">);</span><span class="w">        </span><span class="c1">// 若 do_work 抛异常，下面的 delete[] 被跳过 —— 泄漏</span>
+<span class="w">    </span><span class="k">delete</span><span class="p">[]</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p>手动 <code class="docutils literal notranslate"><span class="pre">new</span></code>/<code class="docutils literal notranslate"><span class="pre">delete</span></code> 之间若发生异常(或提前 <code class="docutils literal notranslate"><span class="pre">return</span></code>),释放语句被跳过,造成泄漏。异常安全下,手写清理几乎不可能覆盖所有退出路径。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">process</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">buf</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span><span class="w">        </span><span class="c1">// 异常时析构自动释放</span>
+<span class="w">    </span><span class="n">do_work</span><span class="p">(</span><span class="n">buf</span><span class="p">.</span><span class="n">data</span><span class="p">());</span>
+<span class="w">    </span><span class="c1">// 或 auto p = std::make_unique&lt;int[]&gt;(100);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>用 RAII 对象(容器/智能指针)持有资源,任何退出路径(包括异常)都会触发析构清理。参见 <a class="reference internal" href="ch10-error-handling.html"><span class="std std-doc">第 10 章</span></a>异常安全。</p>
+<p><strong>适用标准</strong>：C++11/14。</p>
+<p><strong>相关准则</strong>：E.6、R.1</p>
+</section>
+<hr class="docutils" />
+<section id="new-delete-raii">
+<h2>#23 用裸 <code class="docutils literal notranslate"><span class="pre">new/delete</span></code> 而非 RAII<a class="headerlink" href="#new-delete-raii" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Connection</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Socket</span><span class="o">*</span><span class="w"> </span><span class="n">sock_</span><span class="p">;</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="n">Connection</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">sock_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Socket</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="o">~</span><span class="n">Connection</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">delete</span><span class="w"> </span><span class="n">sock_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w">        </span><span class="c1">// 需手动管理，且要自己处理拷贝语义</span>
+<span class="w">    </span><span class="c1">// 忘了禁用/正确实现拷贝 → 双重释放（见 #26）</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p>裸指针成员迫使你手写析构、拷贝、移动,任何一处遗漏都会泄漏或双重释放。这是「Rule of 3/5」问题的根源(见 <a class="reference internal" href="ch04-ownership.html#rule-of-0-3-5"><span class="std std-ref">#26</span></a>)。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Connection</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">Socket</span><span class="o">&gt;</span><span class="w"> </span><span class="n">sock_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="n">Socket</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="c1">// 无需写析构；拷贝被自动禁用、移动自动生成（Rule of Zero）</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>用智能指针/容器作为成员,遵循「Rule of Zero」:不写任何特殊成员函数,让编译器与 RAII 类型代劳。</p>
+<p><strong>适用标准</strong>：C++11/14。</p>
+<p><strong>相关准则</strong>：C.20(Rule of Zero)、R.1</p>
+</section>
+<hr class="docutils" />
+<section id="id5">
+<h2>#24 过度堆分配与内存碎片<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">hot_loop</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1&#39;000&#39;000</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span>
+<span class="w">        </span><span class="n">v</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="n">i</span><span class="p">));</span><span class="w">  </span><span class="c1">// 每个 int 单独堆分配，缓存不友好</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p>对大量小对象各自堆分配,既有分配器开销,又造成内存碎片、破坏缓存局部性,性能远差于连续存储。堆分配不是「免费」的。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">hot_loop</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">;</span>
+<span class="w">    </span><span class="n">v</span><span class="p">.</span><span class="n">reserve</span><span class="p">(</span><span class="mi">1&#39;000&#39;000</span><span class="p">);</span><span class="w">          </span><span class="c1">// 一次分配连续内存</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1&#39;000&#39;000</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span>
+<span class="w">        </span><span class="n">v</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">i</span><span class="p">);</span><span class="w">            </span><span class="c1">// 值内联存储，缓存友好</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>优先值语义与连续容器;能栈分配就别堆分配。参见 <a class="reference internal" href="ch12-performance.html#id3"><span class="std std-ref">#101</span></a>。</p>
+<p><strong>适用标准</strong>：C++11(<code class="docutils literal notranslate"><span class="pre">vector::reserve</span></code> 为 C++98,数字分隔符字面量为 C++14)。</p>
+<p><strong>相关准则</strong>：Per.11、R.5</p>
+</section>
+<hr class="docutils" />
+<section id="id6">
+<h2>#25 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 后不置空指针<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">again</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="k">delete</span><span class="w"> </span><span class="n">p</span><span class="p">;</span><span class="w">              </span><span class="c1">// p 现在悬垂，但值仍指向原地址</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">again</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">delete</span><span class="w"> </span><span class="n">p</span><span class="p">;</span><span class="w">          </span><span class="c1">// 双重释放（若被再次触达）</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// 或后续误 *p —— use-after-free</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">delete</span></code> 只释放内存,不改变指针值。悬垂的裸指针若被再次 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 或解引用,都是<strong>未定义行为(UB)</strong>。「<code class="docutils literal notranslate"><span class="pre">delete</span></code> 后置 <code class="docutils literal notranslate"><span class="pre">nullptr</span></code>」是缓解手段(对 <code class="docutils literal notranslate"><span class="pre">nullptr</span></code> 再 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 是安全的空操作),但治标不治本。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="n">p</span><span class="p">.</span><span class="n">reset</span><span class="p">();</span><span class="w">             </span><span class="c1">// 释放并把内部指针置空，再用即为空</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* 不会进入 */</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="c1">// 若不得不用裸指针：delete p; p = nullptr;</span>
+</pre></div>
+</div>
+<p>根治办法是用智能指针(<code class="docutils literal notranslate"><span class="pre">reset()</span></code> 释放后自动置空);万不得已用裸指针时,<code class="docutils literal notranslate"><span class="pre">delete</span></code> 后立即 <code class="docutils literal notranslate"><span class="pre">=</span> <span class="pre">nullptr</span></code>。</p>
+<p><strong>适用标准</strong>：C++11/14。</p>
+<p><strong>相关准则</strong>：ES.65、R.11</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="ch02-fundamental-types.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">第 2 章 基本类型与转换</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="ch04-ownership.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">第 4 章 资源与所有权</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 目录
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#new-delete">#16 <code class="docutils literal notranslate"><span class="pre">new</span></code> 后忘记 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 造成泄漏</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">#17 <code class="docutils literal notranslate"><span class="pre">new[]</span></code> 用 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 释放是未定义行为</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#delete">#18 重复 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 造成双重释放</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#use-after-free">#19 悬垂指针 use-after-free</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">#20 使用未初始化的指针</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">#21 返回栈上对象的地址或引用</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">#22 异常路径下手动 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 泄漏</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#new-delete-raii">#23 用裸 <code class="docutils literal notranslate"><span class="pre">new/delete</span></code> 而非 RAII</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">#24 过度堆分配与内存碎片</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">#25 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 后不置空指针</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+作者： Walter Fan
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Walter Fan.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

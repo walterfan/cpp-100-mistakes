@@ -1,0 +1,902 @@
+
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>第 9 章 并发 &#8212; 100 个 C++ 语言典型错误</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=546e450b"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'cpp-100-mistakes/ch09-concurrency';</script>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="第 10 章 错误处理" href="ch10-error-handling.html" />
+    <link rel="prev" title="第 8 章 标准库容器与算法" href="ch08-stl.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">100 个 C++ 语言典型错误</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">前言与导读</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="README.html">《100 个 C++ 语言典型错误》</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第一部分：基础与内存</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="ch01-organization.html">第 1 章 代码与项目组织</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch02-fundamental-types.html">第 2 章 基本类型与转换</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch03-memory-raii.html">第 3 章 内存管理与 RAII</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch04-ownership.html">第 4 章 资源与所有权</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch05-move-semantics.html">第 5 章 移动语义与值类别</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第二部分：类型系统与泛型</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="ch06-classes-inheritance.html">第 6 章 类、对象与继承</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch07-templates.html">第 7 章 模板与泛型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch08-stl.html">第 8 章 标准库容器与算法</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第三部分：并发与错误处理</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">第 9 章 并发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch10-error-handling.html">第 10 章 错误处理</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第四部分：标准库、性能与系统编程</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="ch11-standard-library.html">第 11 章 标准库与 API 使用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch12-performance.html">第 12 章 性能与优化</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch13-systems-linux-io.html">第 13 章 系统编程与 Linux I/O（平台相关）</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/walterfan/cpp-100-mistakes" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="源码库"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/walterfan/cpp-100-mistakes/edit/main/cpp-100-mistakes/ch09-concurrency.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/walterfan/cpp-100-mistakes/issues/new?title=Issue%20on%20page%20%2Fcpp-100-mistakes/ch09-concurrency.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="创建议题"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="下载此页面">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/cpp-100-mistakes/ch09-concurrency.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="下载源文件"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="列印成 PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="全屏模式"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>第 9 章 并发</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> 目录 </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">#75 共享数据无同步的数据竞争</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">#76 只保护写不保护读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">#77 原子变量与非原子访问混用</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#memory-order">#78 误解 memory order</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">#79 锁顺序不一致导致死锁</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#join-detach-std-terminate">#80 忘记 <code class="docutils literal notranslate"><span class="pre">join</span></code> / <code class="docutils literal notranslate"><span class="pre">detach</span></code> 导致 <code class="docutils literal notranslate"><span class="pre">std::terminate</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">#81 线程按引用捕获局部变量导致悬垂</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lambda-this">#82 逃逸的 lambda 按引用 / <code class="docutils literal notranslate"><span class="pre">this</span></code> 捕获导致悬垂</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">#83 条件变量虚假唤醒未循环判断</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#i-o">#84 在析构中做阻塞 I/O</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mutex-atomic">#85 试图拷贝或移动 <code class="docutils literal notranslate"><span class="pre">mutex</span></code> / <code class="docutils literal notranslate"><span class="pre">atomic</span></code></a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="id1">
+<h1>第 9 章 并发<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p><a class="reference internal" href="README.html"><span class="std std-doc">返回目录</span></a></p>
+<p>并发 bug 是最难复现、最难调试的一类:它们依赖时序,常在压力测试或线上才暴露。核心原则是——<strong>并发 bug 靠设计预防,而非靠加锁事后补救</strong>。本章覆盖数据竞争、同步、生命周期与线程管理的常见错误。其中 <a class="reference internal" href="#id6">#81</a>、<a class="reference internal" href="#lambda-this">#82</a> 是实战中极高频的悬垂问题。</p>
+<hr class="docutils" />
+<section id="id2">
+<h2>#75 共享数据无同步的数据竞争<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;thread&gt;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">worker</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">100000</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">++</span><span class="n">counter</span><span class="p">;</span><span class="w">   </span><span class="c1">// 多线程无保护地读改写同一变量</span>
+<span class="p">}</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kr">thread</span><span class="w"> </span><span class="n">t1</span><span class="p">(</span><span class="n">worker</span><span class="p">),</span><span class="w"> </span><span class="n">t2</span><span class="p">(</span><span class="n">worker</span><span class="p">);</span>
+<span class="w">    </span><span class="n">t1</span><span class="p">.</span><span class="n">join</span><span class="p">();</span><span class="w"> </span><span class="n">t2</span><span class="p">.</span><span class="n">join</span><span class="p">();</span>
+<span class="w">    </span><span class="c1">// counter 结果不确定，且这是数据竞争 → 未定义行为</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p>多个线程在无同步的情况下访问同一非原子对象、且至少一个是写,构成<strong>数据竞争(data race)</strong>,是<strong>未定义行为(UB)</strong>。结果不仅是「数值不对」,而是整个程序行为未定义。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;thread&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;atomic&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">atomic</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">counter</span><span class="p">{</span><span class="mi">0</span><span class="p">};</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">worker</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">100000</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span>
+<span class="w">        </span><span class="n">counter</span><span class="p">.</span><span class="n">fetch_add</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">memory_order_relaxed</span><span class="p">);</span><span class="w">   </span><span class="c1">// 原子递增</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>用 <code class="docutils literal notranslate"><span class="pre">std::atomic</span></code> 或互斥量 <code class="docutils literal notranslate"><span class="pre">std::mutex</span></code> 保护共享数据;最好的办法是<strong>尽量不共享可变状态</strong>。</p>
+<p><strong>适用标准</strong>：C++11。</p>
+<p><strong>相关准则</strong>：CP.2、CP.3</p>
+</section>
+<hr class="docutils" />
+<section id="id3">
+<h2>#76 只保护写不保护读<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;mutex&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="w"> </span><span class="n">m</span><span class="p">;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">shared</span><span class="p">;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">lock_guard</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">lk</span><span class="p">(</span><span class="n">m</span><span class="p">);</span>
+<span class="w">    </span><span class="n">shared</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">;</span><span class="w">                 </span><span class="c1">// 写有锁</span>
+<span class="p">}</span>
+<span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="nf">read</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">shared</span><span class="p">;</span><span class="w">              </span><span class="c1">// 读没锁 → 与 write 并发时仍是数据竞争</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p>数据竞争的定义要求<strong>所有</strong>并发访问(包括只读)都被同步,只要有一个写。只锁写、不锁读,读与写并发时依然是数据竞争、依然是 UB。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;mutex&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;shared_mutex&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">shared_mutex</span><span class="w"> </span><span class="n">m</span><span class="p">;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">shared</span><span class="p">;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">unique_lock</span><span class="w"> </span><span class="n">lk</span><span class="p">(</span><span class="n">m</span><span class="p">);</span><span class="w">            </span><span class="c1">// 写：独占锁</span>
+<span class="w">    </span><span class="n">shared</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="nf">read</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">shared_lock</span><span class="w"> </span><span class="n">lk</span><span class="p">(</span><span class="n">m</span><span class="p">);</span><span class="w">            </span><span class="c1">// 读：共享锁（多个读可并发）</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">shared</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>读也必须在锁保护下进行;读多写少时用 <code class="docutils literal notranslate"><span class="pre">std::shared_mutex</span></code>(读写锁)兼顾正确与性能。</p>
+<p><strong>适用标准</strong>：<code class="docutils literal notranslate"><span class="pre">shared_mutex</span></code> 为 C++17(<code class="docutils literal notranslate"><span class="pre">shared_timed_mutex</span></code> 为 C++14);类模板实参推导为 C++17。</p>
+<p><strong>相关准则</strong>：CP.3</p>
+</section>
+<hr class="docutils" />
+<section id="id4">
+<h2>#77 原子变量与非原子访问混用<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;atomic&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">atomic</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ready</span><span class="p">{</span><span class="nb">false</span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">                    </span><span class="c1">// 普通变量</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">producer</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span><span class="p">;</span><span class="w">                   </span><span class="c1">// 非原子写</span>
+<span class="w">    </span><span class="n">ready</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span><span class="w">                </span><span class="c1">// 原子写</span>
+<span class="p">}</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">consumer</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">ready</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">    </span><span class="c1">// 期望这里 data 一定是 42，但默认 memory order 下，</span>
+<span class="w">    </span><span class="c1">// 若混用不当仍可能读到旧的 data（取决于 order 语义）</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p>对同一逻辑数据,一部分用原子、一部分用普通变量访问,或对原子变量既做原子又做非原子访问,会破坏内存序保证,产生难以察觉的可见性问题。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;atomic&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">atomic</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ready</span><span class="p">{</span><span class="nb">false</span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">producer</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span><span class="p">;</span>
+<span class="w">    </span><span class="n">ready</span><span class="p">.</span><span class="n">store</span><span class="p">(</span><span class="nb">true</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">memory_order_release</span><span class="p">);</span><span class="w">   </span><span class="c1">// release：之前的写对 acquire 可见</span>
+<span class="p">}</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">consumer</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">ready</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">memory_order_acquire</span><span class="p">))</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">    </span><span class="c1">// acquire 之后，能正确看到 producer 在 release 之前的 data = 42</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>用配对的 acquire/release 建立「happens-before」关系;不要对同一数据混用原子与非原子访问。参见 <a class="reference internal" href="#memory-order">#78</a>。</p>
+<p><strong>适用标准</strong>：C++11。</p>
+<p><strong>相关准则</strong>：CP.20、CP.100</p>
+</section>
+<hr class="docutils" />
+<section id="memory-order">
+<h2>#78 误解 memory order<a class="headerlink" href="#memory-order" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;atomic&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">atomic</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">{</span><span class="mi">0</span><span class="p">},</span><span class="w"> </span><span class="n">y</span><span class="p">{</span><span class="mi">0</span><span class="p">};</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">t1</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">x</span><span class="p">.</span><span class="n">store</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">memory_order_relaxed</span><span class="p">);</span><span class="w">   </span><span class="c1">// relaxed 不保证与其他变量的顺序</span>
+<span class="w">    </span><span class="n">y</span><span class="p">.</span><span class="n">store</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">memory_order_relaxed</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="c1">// 另一线程可能看到 y==1 但 x==0，与直觉相悖</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">memory_order_relaxed</span></code> 只保证单个原子变量自身的原子性,<strong>不建立跨变量的顺序或可见性</strong>。误以为「原子就自动有序」是并发中最常见的深坑,会导致极难复现的乱序 bug。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;atomic&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">atomic</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">{</span><span class="mi">0</span><span class="p">},</span><span class="w"> </span><span class="n">y</span><span class="p">{</span><span class="mi">0</span><span class="p">};</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">t1</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">x</span><span class="p">.</span><span class="n">store</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">memory_order_release</span><span class="p">);</span>
+<span class="w">    </span><span class="n">y</span><span class="p">.</span><span class="n">store</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">memory_order_release</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="c1">// 不确定时，使用默认的 memory_order_seq_cst（顺序一致），最易推理</span>
+</pre></div>
+</div>
+<p>除非你能证明更弱的序正确且必要,否则<strong>使用默认的 <code class="docutils literal notranslate"><span class="pre">memory_order_seq_cst</span></code></strong>;<code class="docutils literal notranslate"><span class="pre">relaxed</span></code> 只用于确实不需要跨变量顺序的场景(如纯计数器)。</p>
+<p><strong>适用标准</strong>：C++11。</p>
+<p><strong>相关准则</strong>：CP.100、CP.101</p>
+</section>
+<hr class="docutils" />
+<section id="id5">
+<h2>#79 锁顺序不一致导致死锁<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;mutex&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">t1</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">lock_guard</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">la</span><span class="p">(</span><span class="n">a</span><span class="p">);</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">lock_guard</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">lb</span><span class="p">(</span><span class="n">b</span><span class="p">);</span><span class="w">   </span><span class="c1">// t1: 先 a 后 b</span>
+<span class="p">}</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">t2</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">lock_guard</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">lb</span><span class="p">(</span><span class="n">b</span><span class="p">);</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">lock_guard</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">la</span><span class="p">(</span><span class="n">a</span><span class="p">);</span><span class="w">   </span><span class="c1">// t2: 先 b 后 a → 与 t1 交叉即死锁</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p>两个线程以<strong>相反顺序</strong>获取两把锁时,可能各持一把、互相等待对方,形成<strong>死锁(deadlock)</strong>。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;mutex&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">t1</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">scoped_lock</span><span class="w"> </span><span class="n">lk</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">);</span><span class="w">   </span><span class="c1">// 一次性锁多把锁，内部避免死锁（C++17）</span>
+<span class="p">}</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">t2</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">scoped_lock</span><span class="w"> </span><span class="n">lk</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">);</span><span class="w">   </span><span class="c1">// 顺序无所谓，scoped_lock 保证不死锁</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>用 <code class="docutils literal notranslate"><span class="pre">std::scoped_lock</span></code>(C++17)一次性获取多把锁(内部用免死锁算法);或在全局约定<strong>固定的加锁顺序</strong>。</p>
+<p><strong>适用标准</strong>：<code class="docutils literal notranslate"><span class="pre">scoped_lock</span></code> 为 C++17;<code class="docutils literal notranslate"><span class="pre">std::lock</span></code> 为 C++11。</p>
+<p><strong>相关准则</strong>：CP.20、CP.21</p>
+</section>
+<hr class="docutils" />
+<section id="join-detach-std-terminate">
+<h2>#80 忘记 <code class="docutils literal notranslate"><span class="pre">join</span></code> / <code class="docutils literal notranslate"><span class="pre">detach</span></code> 导致 <code class="docutils literal notranslate"><span class="pre">std::terminate</span></code><a class="headerlink" href="#join-detach-std-terminate" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;thread&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kr">thread</span><span class="w"> </span><span class="n">t</span><span class="p">([]{</span><span class="w"> </span><span class="cm">/* work */</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="c1">// 忘记 t.join() 或 t.detach()</span>
+<span class="p">}</span><span class="w">   </span><span class="c1">// t 析构时仍 joinable → 调用 std::terminate() 直接终止程序</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">std::thread</span></code> 析构时若仍处于 <code class="docutils literal notranslate"><span class="pre">joinable</span></code> 状态(既没 <code class="docutils literal notranslate"><span class="pre">join</span></code> 也没 <code class="docutils literal notranslate"><span class="pre">detach</span></code>),会调用 <code class="docutils literal notranslate"><span class="pre">std::terminate()</span></code> 终止整个程序。这是为了避免「线程还在跑,资源却没了」的更隐蔽错误。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;thread&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kr">thread</span><span class="w"> </span><span class="n">t</span><span class="p">([]{</span><span class="w"> </span><span class="cm">/* work */</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="n">t</span><span class="p">.</span><span class="n">join</span><span class="p">();</span><span class="w">               </span><span class="c1">// 等待其结束</span>
+<span class="p">}</span>
+
+<span class="c1">// C++20：std::jthread 析构时自动 join，无需手动管理</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;thread&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">g</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">jthread</span><span class="w"> </span><span class="n">t</span><span class="p">([]{</span><span class="w"> </span><span class="cm">/* work */</span><span class="w"> </span><span class="p">});</span><span class="w">   </span><span class="c1">// 离开作用域自动 join</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>每个 <code class="docutils literal notranslate"><span class="pre">std::thread</span></code> 都必须在析构前 <code class="docutils literal notranslate"><span class="pre">join</span></code> 或 <code class="docutils literal notranslate"><span class="pre">detach</span></code>;C++20 起优先用 <code class="docutils literal notranslate"><span class="pre">std::jthread</span></code>(RAII,自动 join,还支持协作式取消)。</p>
+<p><strong>适用标准</strong>：<code class="docutils literal notranslate"><span class="pre">std::thread</span></code> 为 C++11;<code class="docutils literal notranslate"><span class="pre">std::jthread</span></code> 为 C++20。</p>
+<p><strong>相关准则</strong>：CP.25、CP.26</p>
+</section>
+<hr class="docutils" />
+<section id="id6">
+<h2>#81 线程按引用捕获局部变量导致悬垂<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;thread&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="kr">thread</span><span class="w"> </span><span class="nf">startWork</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;config&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kr">thread</span><span class="w"> </span><span class="n">t</span><span class="p">([</span><span class="o">&amp;</span><span class="n">local</span><span class="p">]</span><span class="w"> </span><span class="p">{</span><span class="w">          </span><span class="c1">// 按引用捕获局部变量</span>
+<span class="w">        </span><span class="n">use</span><span class="p">(</span><span class="n">local</span><span class="p">);</span><span class="w">                   </span><span class="c1">// 线程运行时，startWork 早已返回，local 已销毁</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">t</span><span class="p">;</span><span class="w">                          </span><span class="c1">// t 逃逸出作用域，local 却随 startWork 销毁</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p>线程(或 <code class="docutils literal notranslate"><span class="pre">std::async</span></code> 任务)的执行与创建它的作用域<strong>异步</strong>。若 lambda <strong>按引用捕获</strong>了局部变量,而该局部在线程真正运行前就已销毁,线程读到的是<strong>悬垂引用</strong>,是 use-after-free、<strong>未定义行为(UB)</strong>。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;thread&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="kr">thread</span><span class="w"> </span><span class="nf">startWork</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;config&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kr">thread</span><span class="w"> </span><span class="n">t</span><span class="p">([</span><span class="n">local</span><span class="p">]</span><span class="w"> </span><span class="p">{</span><span class="w">           </span><span class="c1">// 按值捕获，线程持有自己的副本</span>
+<span class="w">        </span><span class="n">use</span><span class="p">(</span><span class="n">local</span><span class="p">);</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">t</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>传给线程/异步任务的 lambda <strong>按值捕获</strong>需要的数据(或捕获 <code class="docutils literal notranslate"><span class="pre">shared_ptr</span></code> 共享所有权),不要按引用捕获生命周期短于线程的对象。参见 <a class="reference internal" href="ch03-memory-raii.html#use-after-free"><span class="std std-ref">#19</span></a>。</p>
+<p><strong>适用标准</strong>：C++11。</p>
+<p><strong>相关准则</strong>：CP.31、F.53</p>
+</section>
+<hr class="docutils" />
+<section id="lambda-this">
+<h2>#82 逃逸的 lambda 按引用 / <code class="docutils literal notranslate"><span class="pre">this</span></code> 捕获导致悬垂<a class="headerlink" href="#lambda-this" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;functional&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">Button</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;OK&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">onClick</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">setup</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">()</span><span class="o">&gt;&gt;&amp;</span><span class="w"> </span><span class="n">callbacks</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">onClick</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="k">this</span><span class="p">]</span><span class="w"> </span><span class="p">{</span><span class="w">                 </span><span class="c1">// 按 this 捕获（等价于捕获裸指针）</span>
+<span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">label</span><span class="p">;</span><span class="w">            </span><span class="c1">// 回调触发时若 Button 已析构 → 悬垂</span>
+<span class="w">        </span><span class="p">};</span>
+<span class="w">        </span><span class="n">callbacks</span><span class="p">.</span><span class="n">push_back</span><span class="p">([</span><span class="o">&amp;</span><span class="p">]</span><span class="w"> </span><span class="p">{</span><span class="w">          </span><span class="c1">// [&amp;] 按引用捕获局部/成员</span>
+<span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">label</span><span class="p">;</span><span class="w">            </span><span class="c1">// 存入 callbacks 后逃逸出 setup 作用域</span>
+<span class="w">        </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p>当 lambda 被存入回调、容器、定时器、事件循环等<strong>比它的捕获对象活得更久</strong>的地方(即「逃逸」),按引用 <code class="docutils literal notranslate"><span class="pre">[&amp;]</span></code> 或按 <code class="docutils literal notranslate"><span class="pre">this</span></code> 捕获都只是保存了地址/裸指针。等回调真正触发时,被捕获的对象可能已析构,访问即<strong>悬垂引用/指针</strong>,是 use-after-free、<strong>未定义行为(UB)</strong>。按 <code class="docutils literal notranslate"><span class="pre">this</span></code> 捕获尤其隐蔽——它捕获的是裸 <code class="docutils literal notranslate"><span class="pre">this</span></code> 指针,对象销毁后回调仍持有它。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;functional&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">Button</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">enable_shared_from_this</span><span class="o">&lt;</span><span class="n">Button</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;OK&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">onClick</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">setup</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// 方式一：按值捕获需要的数据</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">cap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">label</span><span class="p">;</span>
+<span class="w">        </span><span class="n">onClick</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">cap</span><span class="p">]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">cap</span><span class="p">;</span><span class="w"> </span><span class="p">};</span>
+
+<span class="w">        </span><span class="c1">// 方式二：捕获 weak_ptr，回调时提升并判存活（对象由 shared_ptr 管理时）</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">weak_ptr</span><span class="o">&lt;</span><span class="n">Button</span><span class="o">&gt;</span><span class="w"> </span><span class="n">weak</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">weak_from_this</span><span class="p">();</span>
+<span class="w">        </span><span class="n">onClick</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">weak</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">self</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">weak</span><span class="p">.</span><span class="n">lock</span><span class="p">())</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">self</span><span class="o">-&gt;</span><span class="n">label</span><span class="p">;</span><span class="w">  </span><span class="c1">// 存活才访问</span>
+<span class="w">        </span><span class="p">};</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>会逃逸的 lambda:优先<strong>按值捕获</strong>所需数据;需要访问对象自身时捕获 <code class="docutils literal notranslate"><span class="pre">shared_ptr</span></code>/<code class="docutils literal notranslate"><span class="pre">weak_ptr</span></code>(用 <code class="docutils literal notranslate"><span class="pre">weak_ptr</span></code> + <code class="docutils literal notranslate"><span class="pre">lock()</span></code> 避免延长生命周期又能安全判活),或借助 <code class="docutils literal notranslate"><span class="pre">enable_shared_from_this</span></code>(见 <a class="reference internal" href="ch04-ownership.html#this-shared-ptr"><span class="std std-ref">#36</span></a>)。C++20 可用 <code class="docutils literal notranslate"><span class="pre">[=,</span> <span class="pre">this]</span></code> 显式表达按值捕获 this 副本的意图。绝不在逃逸的 lambda 里用 <code class="docutils literal notranslate"><span class="pre">[&amp;]</span></code> 捕获短命对象。</p>
+<p><strong>适用标准</strong>：C++11(<code class="docutils literal notranslate"><span class="pre">weak_from_this</span></code> 为 C++17;显式 <code class="docutils literal notranslate"><span class="pre">[=,</span> <span class="pre">this]</span></code> 为 C++20)。</p>
+<p><strong>相关准则</strong>：F.53、CP.31</p>
+</section>
+<hr class="docutils" />
+<section id="id7">
+<h2>#83 条件变量虚假唤醒未循环判断<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;condition_variable&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;mutex&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="w"> </span><span class="n">m</span><span class="p">;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">condition_variable</span><span class="w"> </span><span class="n">cv</span><span class="p">;</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">ready</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">wait_for_ready</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">unique_lock</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">lk</span><span class="p">(</span><span class="n">m</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">ready</span><span class="p">)</span><span class="w"> </span><span class="n">cv</span><span class="p">.</span><span class="n">wait</span><span class="p">(</span><span class="n">lk</span><span class="p">);</span><span class="w">     </span><span class="c1">// 用 if：虚假唤醒时会误以为条件已满足</span>
+<span class="w">    </span><span class="c1">// ...</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p>条件变量可能发生<strong>虚假唤醒(spurious wakeup)</strong>——在条件并未满足时被唤醒。用 <code class="docutils literal notranslate"><span class="pre">if</span></code> 判断一次就往下走,会在条件仍不满足时错误地继续执行。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;condition_variable&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;mutex&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="w"> </span><span class="n">m</span><span class="p">;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">condition_variable</span><span class="w"> </span><span class="n">cv</span><span class="p">;</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">ready</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">wait_for_ready</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">unique_lock</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">lk</span><span class="p">(</span><span class="n">m</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cv</span><span class="p">.</span><span class="n">wait</span><span class="p">(</span><span class="n">lk</span><span class="p">,</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ready</span><span class="p">;</span><span class="w"> </span><span class="p">});</span><span class="w">   </span><span class="c1">// 带谓词的 wait：内部循环判断，防虚假唤醒</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>始终用<strong>带谓词的 <code class="docutils literal notranslate"><span class="pre">wait</span></code></strong>(等价于 <code class="docutils literal notranslate"><span class="pre">while</span> <span class="pre">(!pred())</span> <span class="pre">cv.wait(lk);</span></code>),它会循环检查条件,自动处理虚假唤醒。</p>
+<p><strong>适用标准</strong>：C++11。</p>
+<p><strong>相关准则</strong>：CP.42</p>
+</section>
+<hr class="docutils" />
+<section id="i-o">
+<h2>#84 在析构中做阻塞 I/O<a class="headerlink" href="#i-o" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">Connection</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="o">~</span><span class="n">Connection</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">sendGoodbye</span><span class="p">();</span><span class="w">       </span><span class="c1">// 析构里做网络/磁盘等阻塞 I/O</span>
+<span class="w">        </span><span class="n">flushToDisk</span><span class="p">();</span><span class="w">       </span><span class="c1">// 可能抛异常 → 从析构抛出 → std::terminate</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p>析构函数应快速、不抛异常。在析构里做阻塞 I/O 会:拖慢栈展开、在异常传播中卡住、若 I/O 抛异常还会从析构抛出而触发 <code class="docutils literal notranslate"><span class="pre">std::terminate</span></code>(见 <a class="reference internal" href="ch10-error-handling.html#id2"><span class="std std-ref">#86</span></a>)。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">Connection</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">close</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">           </span><span class="c1">// 提供显式的、可失败可报告的关闭方法</span>
+<span class="w">        </span><span class="n">sendGoodbye</span><span class="p">();</span>
+<span class="w">        </span><span class="n">flushToDisk</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="o">~</span><span class="n">Connection</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">try</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* 仅做无害的本地资源释放 */</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(...)</span><span class="w"> </span><span class="p">{}</span><span class="w">   </span><span class="c1">// 不抛出</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>把可能阻塞/失败的收尾操作放到<strong>显式的 <code class="docutils literal notranslate"><span class="pre">close()</span></code>/<code class="docutils literal notranslate"><span class="pre">shutdown()</span></code></strong> 方法里,让调用方能处理错误;析构只做快速、<code class="docutils literal notranslate"><span class="pre">noexcept</span></code> 的本地清理。</p>
+<p><strong>适用标准</strong>：C++11(<code class="docutils literal notranslate"><span class="pre">noexcept</span></code>)。</p>
+<p><strong>相关准则</strong>：C.36、E.16</p>
+</section>
+<hr class="docutils" />
+<section id="mutex-atomic">
+<h2>#85 试图拷贝或移动 <code class="docutils literal notranslate"><span class="pre">mutex</span></code> / <code class="docutils literal notranslate"><span class="pre">atomic</span></code><a class="headerlink" href="#mutex-atomic" title="Link to this heading">#</a></h2>
+<p><strong>现象 / 错误示例</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;mutex&gt;</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">Registry</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="w"> </span><span class="n">m</span><span class="p">;</span>
+<span class="w">    </span><span class="c1">// ...</span>
+<span class="p">};</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="n">Registry</span><span class="w"> </span><span class="n">r</span><span class="p">);</span><span class="w">        </span><span class="c1">// 按值传参 → 试图拷贝 Registry → 拷贝其中的 mutex</span>
+<span class="c1">// 编译错误：std::mutex 的拷贝构造被删除</span>
+</pre></div>
+</div>
+<p><strong>为什么错</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">std::mutex</span></code>、<code class="docutils literal notranslate"><span class="pre">std::atomic</span></code>、<code class="docutils literal notranslate"><span class="pre">std::condition_variable</span></code> 等同步原语<strong>不可拷贝、不可移动</strong>(拷贝一把「锁」在语义上毫无意义)。含有它们的类默认也变得不可拷贝/移动,按值传递会编译失败,或诱使你写出错误的手动拷贝。</p>
+<p><strong>正确做法</strong></p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;mutex&gt;</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">Registry</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">mutex</span><span class="w"> </span><span class="n">m</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="n">Registry</span><span class="o">&amp;</span><span class="w"> </span><span class="n">r</span><span class="p">);</span><span class="w">       </span><span class="c1">// 按引用传递含同步原语的对象</span>
+
+<span class="c1">// 若类确实需要可拷贝，同步原语不应作为「值」的一部分被拷贝，</span>
+<span class="c1">// 而应在拷贝时各自持有独立的锁（自定义拷贝，锁保护数据但不拷贝锁本身）</span>
+</pre></div>
+</div>
+<p>含同步原语的对象按引用(或指针/智能指针)传递,不要按值;若类需要可拷贝语义,自定义拷贝操作,只拷贝被保护的数据、各自新建锁。</p>
+<p><strong>适用标准</strong>：C++11。</p>
+<p><strong>相关准则</strong>：CP.20、C.20</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="ch08-stl.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">第 8 章 标准库容器与算法</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="ch10-error-handling.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">第 10 章 错误处理</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 目录
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">#75 共享数据无同步的数据竞争</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">#76 只保护写不保护读</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">#77 原子变量与非原子访问混用</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#memory-order">#78 误解 memory order</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">#79 锁顺序不一致导致死锁</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#join-detach-std-terminate">#80 忘记 <code class="docutils literal notranslate"><span class="pre">join</span></code> / <code class="docutils literal notranslate"><span class="pre">detach</span></code> 导致 <code class="docutils literal notranslate"><span class="pre">std::terminate</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">#81 线程按引用捕获局部变量导致悬垂</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lambda-this">#82 逃逸的 lambda 按引用 / <code class="docutils literal notranslate"><span class="pre">this</span></code> 捕获导致悬垂</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">#83 条件变量虚假唤醒未循环判断</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#i-o">#84 在析构中做阻塞 I/O</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mutex-atomic">#85 试图拷贝或移动 <code class="docutils literal notranslate"><span class="pre">mutex</span></code> / <code class="docutils literal notranslate"><span class="pre">atomic</span></code></a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+作者： Walter Fan
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Walter Fan.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

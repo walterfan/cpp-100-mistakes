@@ -1,0 +1,692 @@
+
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>100 个 C++ 语言典型错误 &#8212; 100 个 C++ 语言典型错误</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="_static/documentation_options.js?v=546e450b"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script src="_static/translations.js?v=beaddf03"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'index';</script>
+    <link rel="index" title="索引" href="genindex.html" />
+    <link rel="search" title="搜索" href="search.html" />
+    <link rel="next" title="《100 个 C++ 语言典型错误》" href="cpp-100-mistakes/README.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="#">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">100 个 C++ 语言典型错误</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">前言与导读</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/README.html">《100 个 C++ 语言典型错误》</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第一部分：基础与内存</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch01-organization.html">第 1 章 代码与项目组织</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch02-fundamental-types.html">第 2 章 基本类型与转换</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch03-memory-raii.html">第 3 章 内存管理与 RAII</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch04-ownership.html">第 4 章 资源与所有权</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch05-move-semantics.html">第 5 章 移动语义与值类别</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第二部分：类型系统与泛型</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch06-classes-inheritance.html">第 6 章 类、对象与继承</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch07-templates.html">第 7 章 模板与泛型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch08-stl.html">第 8 章 标准库容器与算法</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第三部分：并发与错误处理</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch09-concurrency.html">第 9 章 并发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch10-error-handling.html">第 10 章 错误处理</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第四部分：标准库、性能与系统编程</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch11-standard-library.html">第 11 章 标准库与 API 使用</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch12-performance.html">第 12 章 性能与优化</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch13-systems-linux-io.html">第 13 章 系统编程与 Linux I/O（平台相关）</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/walterfan/cpp-100-mistakes" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="源码库"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/walterfan/cpp-100-mistakes/edit/main/index.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/walterfan/cpp-100-mistakes/issues/new?title=Issue%20on%20page%20%2Findex.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="创建议题"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="下载此页面">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/index.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="下载源文件"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="列印成 PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="全屏模式"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>100 个 C++ 语言典型错误</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> 目录 </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">目录</a><ul class="visible nav section-nav flex-column">
+</ul>
+</li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="c">
+<h1>100 个 C++ 语言典型错误<a class="headerlink" href="#c" title="Link to this heading">#</a></h1>
+<blockquote>
+<div><p>The 100 Mistakes of C++ — and How to Avoid Them</p>
+</div></blockquote>
+<div class="tip admonition">
+<p class="admonition-title">关于本书</p>
+<p>借鉴 <em>100 Go Mistakes and How to Avoid Them</em> 的组织形式，为中文 C++ 开发者整理的一份「错误目录」。</p>
+<p>C++ 常被形容为「易学难精」。它的手动内存模型、无处不在的未定义行为（undefined behavior, UB）、微妙的移动语义、复杂的模板机制以及并发陷阱，共同构成了一条即使是资深工程师也会反复踩中的「长尾错误」。</p>
+<p>本书把这些典型错误归纳为 <strong>13 章</strong>，逐条给出<strong>错误示例 → 为什么错 → 正确做法</strong>，并标注该修复所依赖的 <strong>C++ 标准版本</strong>与（可选的）<strong>ISO C++ Core Guidelines</strong> 条目。实际收录 100+ 条（约 105 条）典型错误，编号 <code class="docutils literal notranslate"><span class="pre">#1</span></code>–<code class="docutils literal notranslate"><span class="pre">#105</span></code> 全局连续。</p>
+</div>
+<section id="id1">
+<h2>目录<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">前言与导读</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/README.html">《100 个 C++ 语言典型错误》</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/README.html#id1">前言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/README.html#id2">如何阅读:条目格式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/README.html#id3">章节与编号区间</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/README.html#id4">完整目录（100+ 条）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/README.html#id15">参考与致谢</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第一部分：基础与内存</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch01-organization.html">第 1 章 代码与项目组织</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch01-organization.html#include-guard-pragma-once">#1 头文件缺少 include guard / <code class="docutils literal notranslate"><span class="pre">#pragma</span> <span class="pre">once</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch01-organization.html#inline">#2 在头文件中定义非 inline 函数导致重复定义</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch01-organization.html#using-namespace-std">#3 在头文件中使用 <code class="docutils literal notranslate"><span class="pre">using</span> <span class="pre">namespace</span> <span class="pre">std;</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch01-organization.html#cpp">#4 模板定义放在 .cpp 中导致链接错误</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch01-organization.html#id2">#5 跨翻译单元的全局对象初始化顺序问题</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch01-organization.html#most-vexing-parse">#6 声明变量却被解析为函数（most vexing parse）</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch02-fundamental-types.html">第 2 章 基本类型与转换</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch02-fundamental-types.html#id2">#7 有符号 / 无符号混用比较</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch02-fundamental-types.html#id3">#8 有符号整型溢出是未定义行为</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch02-fundamental-types.html#id4">#9 隐式窄化转换丢失数据</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch02-fundamental-types.html#id5">#10 用 <code class="docutils literal notranslate"><span class="pre">==</span></code> 比较浮点数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch02-fundamental-types.html#id6">#11 用浮点表示货币金额</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch02-fundamental-types.html#char">#12 假设 <code class="docutils literal notranslate"><span class="pre">char</span></code> 有符号或无符号</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch02-fundamental-types.html#id7">#13 位移超过位宽是未定义行为</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch02-fundamental-types.html#int-size-t">#14 <code class="docutils literal notranslate"><span class="pre">int</span></code> 与 <code class="docutils literal notranslate"><span class="pre">size_t</span></code> 混用导致回绕</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch02-fundamental-types.html#auto-const">#15 误用 <code class="docutils literal notranslate"><span class="pre">auto</span></code> 丢失引用 / const</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch03-memory-raii.html">第 3 章 内存管理与 RAII</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch03-memory-raii.html#new-delete">#16 <code class="docutils literal notranslate"><span class="pre">new</span></code> 后忘记 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 造成泄漏</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch03-memory-raii.html#id1">#17 <code class="docutils literal notranslate"><span class="pre">new[]</span></code> 用 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 释放是未定义行为</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch03-memory-raii.html#delete">#18 重复 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 造成双重释放</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch03-memory-raii.html#use-after-free">#19 悬垂指针 use-after-free</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch03-memory-raii.html#id2">#20 使用未初始化的指针</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch03-memory-raii.html#id3">#21 返回栈上对象的地址或引用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch03-memory-raii.html#id4">#22 异常路径下手动 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 泄漏</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch03-memory-raii.html#new-delete-raii">#23 用裸 <code class="docutils literal notranslate"><span class="pre">new/delete</span></code> 而非 RAII</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch03-memory-raii.html#id5">#24 过度堆分配与内存碎片</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch03-memory-raii.html#id6">#25 <code class="docutils literal notranslate"><span class="pre">delete</span></code> 后不置空指针</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch04-ownership.html">第 4 章 资源与所有权</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch04-ownership.html#rule-of-0-3-5">#26 违反 Rule of 0/3/5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch04-ownership.html#unique-ptr">#27 拷贝 <code class="docutils literal notranslate"><span class="pre">unique_ptr</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch04-ownership.html#id2">#28 裸指针与智能指针混用所有权</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch04-ownership.html#shared-ptr">#29 把 <code class="docutils literal notranslate"><span class="pre">shared_ptr</span></code> 当默认指针类型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch04-ownership.html#shared-ptr-weak-ptr">#30 <code class="docutils literal notranslate"><span class="pre">shared_ptr</span></code> 循环引用未用 <code class="docutils literal notranslate"><span class="pre">weak_ptr</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch04-ownership.html#id3">#31 工厂函数返回裸拥有指针</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch04-ownership.html#unique-ptr-delete">#32 对 <code class="docutils literal notranslate"><span class="pre">unique_ptr</span></code> 管理的内存再 <code class="docutils literal notranslate"><span class="pre">delete</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch04-ownership.html#new-stl">#33 用 <code class="docutils literal notranslate"><span class="pre">new</span></code> 动态分配 STL 容器</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch04-ownership.html#id4">#34 所有权不清晰：谁负责释放</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch04-ownership.html#make-shared-make-unique">#35 不用 <code class="docutils literal notranslate"><span class="pre">make_shared</span></code> / <code class="docutils literal notranslate"><span class="pre">make_unique</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch04-ownership.html#this-shared-ptr">#36 用 <code class="docutils literal notranslate"><span class="pre">this</span></code> 构造 shared_ptr 产生第二个控制块</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch05-move-semantics.html">第 5 章 移动语义与值类别</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch05-move-semantics.html#move">#37 使用已被 move 的对象</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch05-move-semantics.html#move-noexcept">#38 move 构造 / 赋值未标 <code class="docutils literal notranslate"><span class="pre">noexcept</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch05-move-semantics.html#std-move-nrvo">#39 对返回值滥用 <code class="docutils literal notranslate"><span class="pre">std::move</span></code> 抑制 NRVO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch05-move-semantics.html#const-std-move">#40 对 <code class="docutils literal notranslate"><span class="pre">const</span></code> 对象 <code class="docutils literal notranslate"><span class="pre">std::move</span></code> 静默退化为拷贝</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch05-move-semantics.html#id2">#41 实现了移动构造却漏了移动赋值</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch05-move-semantics.html#id3">#42 移动后未重置源对象状态</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch05-move-semantics.html#id4">#43 按值传参与完美转发混淆</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch05-move-semantics.html#std-move-std-forward">#44 <code class="docutils literal notranslate"><span class="pre">std::move</span></code> 与 <code class="docutils literal notranslate"><span class="pre">std::forward</span></code> 误用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch05-move-semantics.html#moved-from">#45 对 moved-from 状态假设过强</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第二部分：类型系统与泛型</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch06-classes-inheritance.html">第 6 章 类、对象与继承</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch06-classes-inheritance.html#id2">#46 基类缺少虚析构函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch06-classes-inheritance.html#id3">#47 在构造 / 析构中调用虚函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch06-classes-inheritance.html#object-slicing">#48 对象切片（object slicing）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch06-classes-inheritance.html#ub">#49 在构造 / 析构中调用纯虚函数是 UB</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch06-classes-inheritance.html#override">#50 隐藏而非重写（缺 <code class="docutils literal notranslate"><span class="pre">override</span></code>）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch06-classes-inheritance.html#id4">#51 拷贝构造中的浅拷贝</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch06-classes-inheritance.html#id5">#52 成员初始化顺序与声明顺序不一致</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch06-classes-inheritance.html#id6">#53 未处理自赋值</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch06-classes-inheritance.html#explicit">#54 单参数构造函数未加 <code class="docutils literal notranslate"><span class="pre">explicit</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch06-classes-inheritance.html#id7">#55 以值方式按基类传递派生对象</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch07-templates.html">第 7 章 模板与泛型</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch07-templates.html#typename-template">#56 忘记 <code class="docutils literal notranslate"><span class="pre">typename</span></code> / <code class="docutils literal notranslate"><span class="pre">template</span></code> 消歧</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch07-templates.html#adl">#57 ADL 引入意外重载</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch07-templates.html#concepts-enable-if">#58 该用 concepts 却硬写 <code class="docutils literal notranslate"><span class="pre">enable_if</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch07-templates.html#const">#59 转发引用与 <code class="docutils literal notranslate"><span class="pre">const&amp;</span></code> 重载歧义</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch07-templates.html#id2">#60 模板约束缺失导致错误信息难读</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch07-templates.html#id3">#61 显式实例化缺失导致链接错误</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch07-templates.html#id4">#62 误解依赖名的查找规则</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch07-templates.html#id5">#63 可变参数模板递归展开写错</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch07-templates.html#id6">#64 模板代码膨胀</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch08-stl.html">第 8 章 标准库容器与算法</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch08-stl.html#id2">#65 迭代器失效后继续使用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch08-stl.html#vector">#66 遍历 <code class="docutils literal notranslate"><span class="pre">vector</span></code> 时改变其大小</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch08-stl.html#operator">#67 <code class="docutils literal notranslate"><span class="pre">operator[]</span></code> 越界不做边界检查</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch08-stl.html#map-operator">#68 <code class="docutils literal notranslate"><span class="pre">map::operator[]</span></code> 意外插入默认值</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch08-stl.html#erase-remove">#69 <code class="docutils literal notranslate"><span class="pre">erase-remove</span></code> 惯用法误用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch08-stl.html#std-vector-bool">#70 <code class="docutils literal notranslate"><span class="pre">std::vector&lt;bool&gt;</span></code> 特化陷阱</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch08-stl.html#end">#71 传递失效的 <code class="docutils literal notranslate"><span class="pre">end()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch08-stl.html#id3">#72 算法谓词有副作用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch08-stl.html#reserve">#73 缺少 <code class="docutils literal notranslate"><span class="pre">reserve</span></code> 导致多次重分配</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch08-stl.html#emplace-back-push-back">#74 <code class="docutils literal notranslate"><span class="pre">emplace_back</span></code> 与 <code class="docutils literal notranslate"><span class="pre">push_back</span></code> 误用</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第三部分：并发与错误处理</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch09-concurrency.html">第 9 章 并发</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch09-concurrency.html#id2">#75 共享数据无同步的数据竞争</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch09-concurrency.html#id3">#76 只保护写不保护读</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch09-concurrency.html#id4">#77 原子变量与非原子访问混用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch09-concurrency.html#memory-order">#78 误解 memory order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch09-concurrency.html#id5">#79 锁顺序不一致导致死锁</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch09-concurrency.html#join-detach-std-terminate">#80 忘记 <code class="docutils literal notranslate"><span class="pre">join</span></code> / <code class="docutils literal notranslate"><span class="pre">detach</span></code> 导致 <code class="docutils literal notranslate"><span class="pre">std::terminate</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch09-concurrency.html#id6">#81 线程按引用捕获局部变量导致悬垂</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch09-concurrency.html#lambda-this">#82 逃逸的 lambda 按引用 / <code class="docutils literal notranslate"><span class="pre">this</span></code> 捕获导致悬垂</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch09-concurrency.html#id7">#83 条件变量虚假唤醒未循环判断</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch09-concurrency.html#i-o">#84 在析构中做阻塞 I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch09-concurrency.html#mutex-atomic">#85 试图拷贝或移动 <code class="docutils literal notranslate"><span class="pre">mutex</span></code> / <code class="docutils literal notranslate"><span class="pre">atomic</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch10-error-handling.html">第 10 章 错误处理</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch10-error-handling.html#id2">#86 析构函数抛异常</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch10-error-handling.html#move">#87 从 move 操作抛异常</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch10-error-handling.html#id3">#88 忽略返回的错误码</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch10-error-handling.html#catch">#89 <code class="docutils literal notranslate"><span class="pre">catch(...)</span></code> 吞掉异常</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch10-error-handling.html#id4">#90 非异常安全的资源获取顺序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch10-error-handling.html#id5">#91 用异常处理正常控制流</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch10-error-handling.html#noexcept">#92 <code class="docutils literal notranslate"><span class="pre">noexcept</span></code> 标注不当</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch10-error-handling.html#id6">#93 跨模块边界抛异常</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">第四部分：标准库、性能与系统编程</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch11-standard-library.html">第 11 章 标准库与 API 使用</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch11-standard-library.html#string-view-span">#94 <code class="docutils literal notranslate"><span class="pre">string_view</span></code> / <code class="docutils literal notranslate"><span class="pre">span</span></code> 悬垂</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch11-standard-library.html#c-str">#95 <code class="docutils literal notranslate"><span class="pre">c_str()</span></code> 生命周期问题</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch11-standard-library.html#std-chrono">#96 <code class="docutils literal notranslate"><span class="pre">std::chrono</span></code> 单位混用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch11-standard-library.html#c-rand">#97 误用 C 的 <code class="docutils literal notranslate"><span class="pre">rand()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch11-standard-library.html#std-endl">#98 <code class="docutils literal notranslate"><span class="pre">std::endl</span></code> 频繁刷新</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch12-performance.html">第 12 章 性能与优化</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch12-performance.html#id2">#99 不必要的拷贝</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch12-performance.html#string">#100 循环内 <code class="docutils literal notranslate"><span class="pre">string</span> <span class="pre">+=</span></code> 重复分配</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch12-performance.html#id3">#101 忽视缓存局部性与数据布局</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch12-performance.html#profiling">#102 未 profiling 的过早优化</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp-100-mistakes/ch13-systems-linux-io.html">第 13 章 系统编程与 Linux I/O（平台相关）</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch13-systems-linux-io.html#epoll-et-eagain">#103 epoll ET 模式未循环读到 <code class="docutils literal notranslate"><span class="pre">EAGAIN</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch13-systems-linux-io.html#epoll-ctl-close-fd">#104 <code class="docutils literal notranslate"><span class="pre">epoll_ctl</span></code> 与 <code class="docutils literal notranslate"><span class="pre">close(fd)</span></code> 的竞态</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp-100-mistakes/ch13-systems-linux-io.html#epoll-event-data-ptr">#105 <code class="docutils literal notranslate"><span class="pre">epoll_event.data.ptr</span></code> 悬垂</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<hr class="docutils" />
+<p><em>作者：Walter Fan | 2026 年</em></p>
+<div class="note admonition">
+<p class="admonition-title">版权与许可</p>
+<p>本书内容（含正文、代码示例、插图等）采用 <a class="reference external" href="https://creativecommons.org/licenses/by-nc-sa/4.0/"><strong>Creative Commons BY-NC-SA 4.0</strong></a> 许可发布：<strong>署名 — 非商业性使用 — 相同方式共享</strong>。</p>
+<p>允许在注明原作者的前提下，对本书进行翻译、改编、二次创作并公开发布；演绎作品必须以相同的 CC BY-NC-SA 4.0 许可发布，且不得用于商业目的。</p>
+<p>Copyright © 2026 Walter Fan</p>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="right-next"
+       href="cpp-100-mistakes/README.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">《100 个 C++ 语言典型错误》</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 目录
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">目录</a><ul class="visible nav section-nav flex-column">
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+作者： Walter Fan
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Walter Fan.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
