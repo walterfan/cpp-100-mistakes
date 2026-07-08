@@ -1,0 +1,38 @@
+name: build-book
+
+# Build-verification only — deployment to GitHub Pages is done locally via
+# `make publish` (force-push to the gh-pages branch). This workflow just
+# proves the book still builds cleanly on every push to master / PR.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Install dependencies
+        run: make install
+
+      - name: Build HTML
+        run: make html
+
+      - name: Upload HTML artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: book-html
+          path: build/html/
